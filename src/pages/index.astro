@@ -1,17 +1,28 @@
 ---
-
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import InfoSection from '../components/InfoSection.astro';
+import Countdown from '../components/Countdown.astro';
+import Jury from '../components/Jury.astro';
+import Prizes from '../components/Prizes.astro';
+import Sponsors from '../components/Sponsors.astro';
+import Footer from '../components/Footer.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout>
+  <!-- Shared background: Hero + InfoSection seamlessly continuous -->
+  <div class="relative bg-cover bg-center" style="background-image: url('/images/forest-day.jpg');">
+    <div class="absolute inset-0 bg-dark-green/40 pointer-events-none" aria-hidden="true"></div>
+    <Hero />
+    <InfoSection />
+  </div>
+  <!-- Shared background: Countdown + Jury -->
+  <div class="relative bg-cover bg-center" style="background-image: url('/images/forest-night.jpg');">
+    <div class="absolute inset-0 bg-dark-brown/70 pointer-events-none" aria-hidden="true"></div>
+    <Countdown />
+    <Jury />
+  </div>
+  <Prizes />
+  <Sponsors />
+  <Footer />
+</Layout>

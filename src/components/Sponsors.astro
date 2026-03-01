@@ -1,0 +1,65 @@
+---
+// Placeholder sponsors — replace with real logos/hrefs when available
+const patrocinadores = [
+  { name: 'Patrocinador 1', logo: null },
+  { name: 'Patrocinador 2', logo: null },
+  { name: 'Patrocinador 3', logo: null },
+  { name: 'Patrocinador 4', logo: null },
+];
+
+const agradecimentos = [
+  { name: 'Parceiro 1', logo: null },
+  { name: 'Parceiro 2', logo: null },
+  { name: 'Parceiro 3', logo: null },
+  { name: 'Parceiro 4', logo: null },
+];
+---
+
+<section
+  class="min-h-screen bg-cover bg-center relative flex items-center py-16"
+  style="background-image: url('/images/forest-night.jpg');"
+  aria-labelledby="sponsors-heading"
+>
+  <div class="absolute inset-0 bg-dark-brown/65" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 w-full space-y-16">
+    <!-- Patrocinadores -->
+    <div>
+      <h2
+        id="sponsors-heading"
+        class="font-heading text-bright-gold text-4xl md:text-5xl text-center mb-10 drop-shadow-lg tracking-wide"
+      >
+        PATROCINADORES
+      </h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {patrocinadores.map((sponsor) => (
+          <div class="bg-[rgba(27,18,7,0.7)] rounded-xl border border-gold/20 flex items-center justify-center h-28 p-4">
+            {sponsor.logo ? (
+              <img src={sponsor.logo} alt={sponsor.name} class="max-h-full max-w-full object-contain" />
+            ) : (
+              <span class="text-gold/50 text-sm text-center">{sponsor.name}</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Agradecimentos -->
+    <div>
+      <h2 class="font-heading text-bright-gold text-4xl md:text-5xl text-center mb-10 drop-shadow-lg tracking-wide">
+        AGRADECIMENTOS
+      </h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {agradecimentos.map((partner) => (
+          <div class="bg-[rgba(27,18,7,0.7)] rounded-xl border border-gold/20 flex items-center justify-center h-28 p-4">
+            {partner.logo ? (
+              <img src={partner.logo} alt={partner.name} class="max-h-full max-w-full object-contain" />
+            ) : (
+              <span class="text-gold/50 text-sm text-center">{partner.name}</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

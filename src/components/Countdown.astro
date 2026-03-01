@@ -1,0 +1,92 @@
+---
+---
+
+<section
+  class="relative flex items-center justify-center py-16"
+  aria-labelledby="countdown-heading"
+>
+
+  <div class="relative z-10 max-w-3xl mx-auto px-4 text-center w-full">
+      <h2
+        id="countdown-heading"
+        class="font-heading text-bright-gold text-5xl md:text-7xl mb-10 drop-shadow-lg tracking-wide"
+      >
+        COMING SOON
+      </h2>
+
+      <!-- Countdown: individual digit boxes, days + hours only -->
+      <div class="flex items-center justify-center gap-2 mb-10" aria-live="polite" aria-label="Contagem decrescente">
+        <span id="days-d1" class="font-countdown text-bright-gold text-4xl md:text-6xl bg-[rgba(10,15,2,0.85)] border border-gold/30 rounded px-3 py-2 leading-none tabular-nums">0</span>
+        <span id="days-d2" class="font-countdown text-bright-gold text-4xl md:text-6xl bg-[rgba(10,15,2,0.85)] border border-gold/30 rounded px-3 py-2 leading-none tabular-nums">0</span>
+        <span class="text-light-gold text-lg md:text-xl font-heading tracking-widest mx-1">days</span>
+        <span id="hours-d1" class="font-countdown text-bright-gold text-4xl md:text-6xl bg-[rgba(10,15,2,0.85)] border border-gold/30 rounded px-3 py-2 leading-none tabular-nums">0</span>
+        <span id="hours-d2" class="font-countdown text-bright-gold text-4xl md:text-6xl bg-[rgba(10,15,2,0.85)] border border-gold/30 rounded px-3 py-2 leading-none tabular-nums">0</span>
+        <span class="text-light-gold text-lg md:text-xl font-heading tracking-widest mx-1">hours</span>
+      </div>
+
+      <!-- CTA with palm decorations -->
+      <div class="relative flex items-center justify-center">
+        <img
+          src="/images/palm.png"
+          alt=""
+          aria-hidden="true"
+          class="absolute right-full mr-2 h-32 w-auto opacity-90 hidden md:block"
+        />
+        <a
+          href="#"
+          class="inline-block bg-bright-gold text-dark-brown font-heading text-lg px-10 py-3 rounded-full shadow-lg hover:bg-light-gold transition-colors duration-200 tracking-wide"
+          aria-label="Inscreve-te na GameJam 26"
+        >
+          JOIN GAMEJAM
+        </a>
+        <img
+          src="/images/palm.png"
+          alt=""
+          aria-hidden="true"
+          class="absolute left-full ml-2 h-32 w-auto opacity-90 hidden md:block scale-x-[-1]"
+        />
+      </div>
+  </div>
+</section>
+
+<script>
+  const TARGET = new Date('2026-03-13T20:00:00').getTime();
+
+  function pad(n: number): string {
+    return String(n).padStart(2, '0');
+  }
+
+  function tick(): void {
+    const now = Date.now();
+    const diff = TARGET - now;
+
+    const d1 = document.getElementById('days-d1');
+    const d2 = document.getElementById('days-d2');
+    const h1 = document.getElementById('hours-d1');
+    const h2 = document.getElementById('hours-d2');
+
+    if (!d1 || !d2 || !h1 || !h2) return;
+
+    if (diff <= 0) {
+      d1.textContent = '0'; d2.textContent = '0';
+      h1.textContent = '0'; h2.textContent = '0';
+      return;
+    }
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const totalHours = Math.floor(totalSeconds / 3600);
+    const hours = totalHours % 24;
+    const days = Math.floor(totalHours / 24);
+
+    const dStr = pad(days);
+    const hStr = pad(hours);
+
+    d1.textContent = dStr[0];
+    d2.textContent = dStr[1];
+    h1.textContent = hStr[0];
+    h2.textContent = hStr[1];
+  }
+
+  tick();
+  setInterval(tick, 1000);
+</script>

@@ -1,0 +1,39 @@
+---
+const jurors = [
+  { name: 'A anunciar', role: 'Membro do Júri' },
+  { name: 'A anunciar', role: 'Membro do Júri' },
+  { name: 'A anunciar', role: 'Membro do Júri' },
+];
+---
+
+<section
+  class="relative flex items-center py-16"
+  aria-labelledby="jury-heading"
+>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 w-full">
+    <h2
+      id="jury-heading"
+      class="font-heading text-bright-gold text-4xl md:text-6xl text-center mb-12 drop-shadow-lg tracking-wide"
+    >
+      JÚRI
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {jurors.map((juror) => (
+        <div
+          class="bg-[rgba(27,18,7,0.85)] rounded-2xl p-8 border border-gold/20 flex flex-col items-center text-center shadow-lg"
+        >
+          <!-- Square placeholder -->
+          <div
+            class="w-full aspect-square rounded-lg bg-[rgba(10,10,10,0.7)] border border-gold/20 mb-6"
+            aria-hidden="true"
+          ></div>
+
+          <h3 class="font-heading text-bright-gold text-xl mb-1">{juror.name}</h3>
+          <p class="text-light-gold text-sm">{juror.role}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

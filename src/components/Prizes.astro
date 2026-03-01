@@ -1,0 +1,70 @@
+---
+const prizes = [
+  {
+    place: '1.º',
+    label: 'Primeiro Lugar',
+    icon: '🥇',
+    description: 'A anunciar',
+    highlight: true,
+  },
+  {
+    place: '2.º',
+    label: 'Segundo Lugar',
+    icon: '🥈',
+    description: 'A anunciar',
+    highlight: false,
+  },
+  {
+    place: '3.º',
+    label: 'Terceiro Lugar',
+    icon: '🥉',
+    description: 'A anunciar',
+    highlight: false,
+  },
+];
+---
+
+<section
+  class="min-h-screen bg-cover bg-center relative flex items-center py-16"
+  style="background-image: url('/images/forest-prizes.jpg');"
+  aria-labelledby="prizes-heading"
+>
+  <div class="absolute inset-0 bg-dark-brown/65" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 w-full">
+    <h2
+      id="prizes-heading"
+      class="font-heading text-bright-gold text-4xl md:text-6xl text-center mb-4 drop-shadow-lg tracking-wide"
+    >
+      PRÉMIOS
+    </h2>
+    <p class="text-light-gold text-center mb-12 text-base md:text-lg">
+      Os melhores projetos serão recompensados
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {prizes.map((prize) => (
+        <div
+          class:list={[
+            'rounded-2xl p-8 border flex flex-col items-center text-center shadow-lg transition-transform hover:-translate-y-1',
+            prize.highlight
+              ? 'bg-[rgba(200,168,99,0.12)] border-bright-gold/60 scale-105'
+              : 'bg-[rgba(27,18,7,0.8)] border-bright-gold/30',
+          ]}
+        >
+          <span class="text-4xl mb-4" aria-hidden="true">{prize.icon}</span>
+          <p
+            class:list={[
+              'font-heading text-5xl mb-1',
+              prize.highlight ? 'text-bright-gold' : 'text-gold',
+            ]}
+          >
+            {prize.place}
+          </p>
+          <h3 class="font-heading text-light-gold text-xl mb-4">{prize.label}</h3>
+          <p class="text-light-gold/70 text-sm">{prize.description}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
