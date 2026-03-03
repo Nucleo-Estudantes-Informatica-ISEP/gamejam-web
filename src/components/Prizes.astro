@@ -4,21 +4,23 @@ const prizes = [
     place: '1.º',
     label: 'Primeiro Lugar',
     icon: '🥇',
-    description: 'A anunciar',
+    description: '500',
+    note: 'em cartão Dá',
+    hasDaCard: true,
     highlight: true,
   },
   {
     place: '2.º',
     label: 'Segundo Lugar',
     icon: '🥈',
-    description: 'A anunciar',
+    description: '300@',
     highlight: false,
   },
   {
     place: '3.º',
     label: 'Terceiro Lugar',
     icon: '🥉',
-    description: 'A anunciar',
+    description: '150@',
     highlight: false,
   },
 ];
@@ -62,7 +64,15 @@ const prizes = [
             {prize.place}
           </p>
           <h3 class="font-heading text-light-gold text-xl mb-4">{prize.label}</h3>
-          <p class="text-light-gold/70 text-sm">{prize.description}</p>
+          <div class="flex flex-col items-center gap-1">
+            <p class="font-heading text-[36px] leading-none text-[#FFDE96] flex items-center gap-1">
+              <span>{prize.description}</span>
+              {prize.hasDaCard && (
+                <img src="/images/da.png" alt="Cartão Dá" class="w-12 h-12 object-contain" />
+              )}
+            </p>
+            {prize.note && <p class="text-light-gold/70 text-sm">{prize.note}</p>}
+          </div>
         </div>
       ))}
     </div>
