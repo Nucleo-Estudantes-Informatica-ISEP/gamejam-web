@@ -42,7 +42,7 @@
         />
         <a
           id="join-button"
-          href="#"
+          href="/register"
           class="inline-block bg-bright-gold text-dark-brown font-heading text-lg px-10 py-3 rounded-full shadow-lg hover:bg-light-gold transition-colors duration-200 tracking-wide"
           aria-label="Inscreve-te na GameJam 26"
         >
@@ -101,7 +101,7 @@
 
 
   // Define se as inscrições estão fechadas
-  const SUB_CLOSED = true; 
+  const SUB_CLOSED = false; 
   const DRIVE_LINK = "https://drive.google.com/file/d/170qU2VCnHK5raoBB9F0fSAOrViqSfZGY/view?pli=1";
   
   const joinBtn = document.getElementById('join-button') as HTMLAnchorElement | null;
@@ -110,5 +110,9 @@
     joinBtn.textContent = "VER REGULAMENTO"; // Muda o texto para algo condizente
     joinBtn.href = DRIVE_LINK;
     joinBtn.target = "_blank"; // Garante que abre numa nova aba
+  } else if (joinBtn) {
+    joinBtn.textContent = "JOIN GAMEJAM";
+    joinBtn.href = "/register";
+    joinBtn.target = "_self";
   }
 </script>

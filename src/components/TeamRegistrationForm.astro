@@ -1,0 +1,184 @@
+---
+const MAX_MEMBERS = 5;
+const MIN_MEMBERS = 1;
+const REGISTRATION_EMAIL = 'CHANGE_ME@example.com';
+---
+
+<section id="team-registration" class="relative py-16" aria-labelledby="team-registration-heading">
+  <div class="relative z-10 max-w-4xl mx-auto px-4">
+    <div class="bg-[rgba(20,12,6,0.9)] border border-gold/20 rounded-2xl p-8 shadow-xl">
+      <h2
+        id="team-registration-heading"
+        class="font-heading text-bright-gold text-3xl md:text-5xl text-center mb-4 drop-shadow-lg tracking-wide"
+      >
+        TEAM REGISTRATION
+      </h2>
+      <p class="text-light-gold text-center text-sm md:text-base mb-8">
+        Register your team below. You can add up to 5 members.
+      </p>
+
+      <form id="team-registration-form" class="space-y-6">
+        <div class="grid gap-2">
+          <label class="text-light-gold text-xs uppercase tracking-widest">
+            Team Name
+            <input
+              id="team-name"
+              name="team_name"
+              type="text"
+              required
+              placeholder="Enter your team name"
+              class="mt-2 w-full rounded-lg bg-[rgba(10,15,2,0.6)] border border-gold/30 text-light-gold px-4 py-3 focus:outline-none focus:ring-2 focus:ring-bright-gold/60"
+            />
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <h3 class="font-heading text-bright-gold text-xl">Members</h3>
+          <button
+            id="add-member-btn"
+            type="button"
+            class="text-light-gold text-xs uppercase tracking-widest border border-gold/30 rounded-full px-4 py-2 hover:text-bright-gold hover:border-bright-gold transition-colors"
+          >
+            Add Member
+          </button>
+        </div>
+
+        <div id="members-container" class="grid gap-4"></div>
+        <p id="members-limit-note" class="text-light-gold text-xs">Up to 5 members.</p>
+
+        <div class="flex flex-col items-center gap-3">
+          <button
+            type="submit"
+            class="inline-block bg-bright-gold text-dark-brown font-heading text-lg px-10 py-3 rounded-full shadow-lg hover:bg-light-gold transition-colors duration-200 tracking-wide"
+          >
+            SUBMIT TEAM
+          </button>
+          <p id="form-status" class="text-light-gold text-xs"></p>
+          <p id="email-warning" class="text-light-gold text-xs">
+            Registration email not configured yet. Update `REGISTRATION_EMAIL` in this component.
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ MAX_MEMBERS, MIN_MEMBERS, REGISTRATION_EMAIL }}>
+  // As variáveis acima agora estão disponíveis globalmente no script
+  
+  const form = document.getElementById('team-registration-form');
+  const membersContainer = document.getElementById('members-container');
+  const addMemberBtn = document.getElementById('add-member-btn');
+  const teamNameInput = document.getElementById('team-name');
+  const limitNote = document.getElementById('members-limit-note');
+  const statusNote = document.getElementById('form-status');
+  const emailWarning = document.getElementById('email-warning');
+
+  if (!form || !membersContainer || !addMemberBtn || !teamNameInput) {
+    return;
+  }
+
+  // Verifica se o email foi alterado no frontmatter
+  const isEmailConfigured = Boolean(REGISTRATION_EMAIL) && !REGISTRATION_EMAIL.includes('CHANGE_ME');
+  if (emailWarning) emailWarning.classList.toggle('hidden', isEmailConfigured);
+
+  const buildMemberCard = () => {
+    const card = document.createElement('div');
+    card.className = 'member-card bg-[rgba(27,18,7,0.7)] border border-gold/20 rounded-xl p-4';
+    card.innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <h4 class="member-title font-heading text-bright-gold text-lg">Member</h4>
+        <button type="button" class="remove-member text-light-gold text-xs uppercase tracking-widest hover:text-bright-gold" data-remove="true">
+          Remove
+        </button>
+      </div>
+      <div class="grid gap-3">
+        <label class="text-light-gold text-xs uppercase tracking-widest">Name
+          <input type="text" required data-field="name" placeholder="Full name" class="mt-2 w-full rounded-lg bg-[rgba(10,15,2,0.6)] border border-gold/30 text-light-gold px-4 py-2 focus:outline-none focus:ring-2 focus:ring-bright-gold/60" />
+        </label>
+        <label class="text-light-gold text-xs uppercase tracking-widest">Phone Number
+          <input type="tel" required data-field="phone" placeholder="+351 000 000 000" class="mt-2 w-full rounded-lg bg-[rgba(10,15,2,0.6)] border border-gold/30 text-light-gold px-4 py-2 focus:outline-none focus:ring-2 focus:ring-bright-gold/60" />
+        </label>
+        <label class="text-light-gold text-xs uppercase tracking-widest">Email
+          <input type="email" required data-field="email" placeholder="name@example.com" class="mt-2 w-full rounded-lg bg-[rgba(10,15,2,0.6)] border border-gold/30 text-light-gold px-4 py-2 focus:outline-none focus:ring-2 focus:ring-bright-gold/60" />
+        </label>
+      </div>
+    `;
+    return card;
+  };
+
+  const syncUI = () => {
+    const cards = Array.from(membersContainer.querySelectorAll('.member-card'));
+    cards.forEach((card, index) => {
+      const title = card.querySelector('.member-title');
+      if (title) title.textContent = `Member ${index + 1}`;
+      const removeButton = card.querySelector('[data-remove="true"]');
+      if (removeButton) removeButton.classList.toggle('hidden', cards.length <= MIN_MEMBERS);
+    });
+
+    const atLimit = cards.length >= MAX_MEMBERS;
+    addMemberBtn.disabled = atLimit;
+    addMemberBtn.classList.toggle('opacity-50', atLimit);
+    addMemberBtn.classList.toggle('cursor-not-allowed', atLimit);
+
+    if (limitNote) {
+      limitNote.textContent = atLimit 
+        ? `Maximum of ${MAX_MEMBERS} members reached.` 
+        : `Up to ${MAX_MEMBERS} members.`;
+    }
+  };
+
+  const addMemberCard = () => {
+    const cards = membersContainer.querySelectorAll('.member-card');
+    if (cards.length >= MAX_MEMBERS) return;
+    membersContainer.appendChild(buildMemberCard());
+    syncUI();
+  };
+
+  addMemberBtn.addEventListener('click', addMemberCard);
+
+  membersContainer.addEventListener('click', (event) => {
+    const target = event.target;
+    const removeButton = target.closest('[data-remove="true"]');
+    if (!removeButton) return;
+    const card = removeButton.closest('.member-card');
+    if (card) {
+      card.remove();
+      syncUI();
+    }
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!isEmailConfigured) {
+      if (statusNote) statusNote.textContent = 'Registration email is not configured yet.';
+      return;
+    }
+
+    const teamName = teamNameInput.value.trim();
+    const cards = Array.from(membersContainer.querySelectorAll('.member-card'));
+    const members = cards.map((card, index) => {
+      return {
+        index: index + 1,
+        // Removemos o "as HTMLInputElement"
+        name: card.querySelector('[data-field="name"]').value,
+        phone: card.querySelector('[data-field="phone"]').value,
+        email: card.querySelector('[data-field="email"]').value,
+      };
+    });
+
+    let body = `Team: ${teamName}\n\nMembers:\n`;
+    members.forEach(m => {
+      body += `${m.index}. ${m.name}\n   Phone: ${m.phone}\n   Email: ${m.email}\n\n`;
+    });
+
+    const subject = `GameJam 26 Registration - ${teamName}`;
+    const mailto = `mailto:${REGISTRATION_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    if (statusNote) statusNote.textContent = 'Opening your email client...';
+    window.location.href = mailto;
+  });
+
+  // Inicializa com um membro
+  addMemberCard();
+</script>
