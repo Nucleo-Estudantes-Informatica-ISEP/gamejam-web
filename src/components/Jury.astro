@@ -1,8 +1,8 @@
 ---
 const jurors = [
-  { name: 'A anunciar', role: 'Membro do Júri' },
-  { name: 'A anunciar', role: 'Membro do Júri' },
-  { name: 'A anunciar', role: 'Membro do Júri' },
+  { name: 'Thiago Barrionuevo', role: 'Cuboo', img: "thiago-barrionuevo.jpeg"},
+  { name: 'Prof. Vaz de Carvalho', role: 'Gilt', img: "vaz-de-carvalho.jpeg"},
+  { name: 'Moisés Moreira', role: 'Freelancer', img: "moises-moreira.jpeg"},
 ];
 ---
 
@@ -21,14 +21,14 @@ const jurors = [
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
       {jurors.map((juror) => (
-        <div
-          class="bg-[rgba(27,18,7,0.85)] rounded-2xl p-8 border border-gold/20 flex flex-col items-center text-center shadow-lg"
-        >
-          <!-- Square placeholder -->
-          <div
-            class="w-full aspect-square rounded-lg bg-[rgba(10,10,10,0.7)] border border-gold/20 mb-6"
-            aria-hidden="true"
-          ></div>
+        <div class="bg-[rgba(27,18,7,0.85)] rounded-2xl p-8 border border-gold/20 flex flex-col items-center text-center shadow-lg">
+          
+          {/* The Image replaces the placeholder Div */}
+          <img 
+            src={`/images/juries/${juror.img}`} 
+            alt={juror.name}
+            class="w-full aspect-square rounded-lg object-cover border border-gold/20 mb-6"
+          />
 
           <h3 class="font-heading text-bright-gold text-xl mb-1">{juror.name}</h3>
           <p class="text-light-gold text-sm">{juror.role}</p>
