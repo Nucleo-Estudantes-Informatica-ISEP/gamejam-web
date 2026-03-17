@@ -50,7 +50,7 @@ const prizes = [
           class:list={[
             'rounded-2xl p-8 border flex flex-col items-center text-center shadow-lg transition-transform hover:-translate-y-1',
             prize.highlight
-              ? 'bg-[rgba(200,168,99,0.12)] border-bright-gold/60 scale-105'
+              ? 'bg-[rgba(200,168,99,0.12)] border-bright-gold/60 md:scale-105'
               : 'bg-[rgba(27,18,7,0.8)] border-bright-gold/30',
           ]}
         >
@@ -65,7 +65,7 @@ const prizes = [
           </p>
           <h3 class="font-heading text-light-gold text-xl mb-4">{prize.label}</h3>
           <div class="flex flex-col items-center gap-1">
-            <p class="font-heading text-[36px] leading-none text-[#FFDE96] flex items-center gap-1">
+            <p class="font-heading text-3xl md:text-[36px] leading-none text-[#FFDE96] flex items-center gap-1">
               <span>{prize.description}</span>
               {prize.hasDaCard && (
                 <img src="/images/cartaoda.png" alt="Cartão Dá" class="w-12 h-12 object-contain" />
