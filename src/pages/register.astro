@@ -1,21 +1,4 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import TeamRegistrationForm from '../components/TeamRegistrationForm.astro';
+// Redirecting to the new signup flow
+return Astro.redirect('/signup');
 ---
-
-<Layout title="GameJam 26 — Team Registration">
-  <div class="relative min-h-screen bg-cover bg-center" style="background-image: url('/images/forest-night.jpg');">
-    <div class="absolute inset-0 bg-dark-brown/70 pointer-events-none" aria-hidden="true"></div>
-    <div class="relative z-10">
-      <div class="max-w-4xl mx-auto px-4 pt-10">
-        <a
-          href="/"
-          class="inline-flex items-center text-light-gold text-xs uppercase tracking-widest border border-gold/30 rounded-full px-4 py-2 hover:text-bright-gold hover:border-bright-gold transition-colors"
-        >
-          Back to Home
-        </a>
-      </div>
-      <TeamRegistrationForm />
-    </div>
-  </div>
-</Layout>

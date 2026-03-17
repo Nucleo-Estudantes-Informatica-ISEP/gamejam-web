@@ -1,0 +1,39 @@
+---
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="description" content="GameJam 26 - Inscrições" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>{title} | GameJam 26</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+	</head>
+	<body class="bg-dark-brown text-light-gold font-body antialiased selection:bg-bright-gold/30">
+        <main class="relative min-h-screen bg-cover bg-center flex items-center justify-center p-4" style="background-image: url('/images/forest-night.jpg');">
+            <!-- Overlay escuro para melhorar a leitura -->
+            <div class="absolute inset-0 bg-dark-brown/70 pointer-events-none" aria-hidden="true"></div>
+            
+            <div class="relative z-10 w-full max-w-md">
+                <!-- Logotipo / Imagem no topo -->
+                <div class="flex justify-center mb-8">
+                    <a href="/">
+                        <img src="/images/gamejam-logo.png" alt="GameJam 26" class="h-32 drop-shadow-2xl hover:scale-105 transition-transform" onerror="this.src='https://via.placeholder.com/300x120?text=GAMEJAM'" />
+                    </a>
+                </div>
+
+                <!-- Content Box -->
+                <div class="bg-[rgba(20,12,6,0.95)] border border-gold/20 rounded-xl p-8 shadow-2xl backdrop-blur-sm">
+                    <slot />
+                </div>
+            </div>
+        </main>
+	</body>
+</html>

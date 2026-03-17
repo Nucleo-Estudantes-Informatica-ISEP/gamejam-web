@@ -1,0 +1,160 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout title="Submissão de Projeto">
+  <div class="max-w-4xl mx-auto">
+    
+    <div class="bg-[rgba(20,12,6,0.9)] border border-gold/20 rounded-xl p-8 shadow-2xl">
+      <h1 class="font-heading text-bright-gold text-2xl mb-6">Submissão de Projeto</h1>
+
+      <div id="loading-state" class="text-center text-gray-400 py-10">
+        A verificar permissões...
+      </div>
+
+      <div id="unauthorized-view" class="hidden text-center py-10">
+          <p class="text-red-400 font-semibold mb-2">Acesso Negado</p>
+          <p class="text-gray-300">Apenas o Capitão da equipa pode submeter ou alterar o projeto final.</p>
+      </div>
+
+      <div id="no-team-view" class="hidden text-center py-10">
+          <p class="text-gray-300">Ainda não formas parte de nenhuma equipa. Vai ao separador "Equipa" para criar uma.</p>
+      </div>
+
+      <div id="authorized-view" class="hidden">
+        <p class="text-gray-300 mb-6 font-body">
+            Este formulário serve para enviar a versão final do vosso jogo/projeto. Podes atualizar o link até ao fim do prazo estipulado (Domingo às 18:00).
+        </p>
+
+        <form id="submission-form" class="space-y-6 max-w-xl">
+            <div class="space-y-1">
+                <label for="game_url" class="text-gray-400 text-xs uppercase tracking-wider block">Link do Jogo (Itch.io, GitHub, Drive)</label>
+                <input 
+                    id="game_url" 
+                    type="url" 
+                    required 
+                    placeholder="https://..."
+                    class="w-full bg-[rgba(10,15,2,0.6)] border border-gray-600 rounded px-3 py-3 text-white focus:outline-none focus:border-green-600 transition-colors"
+                />
+                <p class="text-xs text-gray-500 mt-1">Certifica-te que o link é público para o Júri poder testar.</p>
+            </div>
+
+            <p id="submission-msg" class="text-sm hidden"></p>
+
+            <div class="pt-4">
+                <button 
+                    type="submit" 
+                    class="bg-bright-gold hover:bg-light-gold text-dark-brown px-8 py-3 rounded shadow-lg text-sm uppercase tracking-widest font-heading transition-colors disabled:opacity-50"
+                >
+                    Guardar Submissão
+                </button>
+            </div>
+        </form>
+
+        <div id="previous-submission" class="mt-8 p-4 bg-green-900/20 border border-green-800 rounded hidden">
+            <h4 class="text-green-400 font-semibold mb-2">Projeto Submetido ✔</h4>
+            <p class="text-sm text-gray-300">Link Atual: <a id="submitted-link" href="#" target="_blank" class="text-light-gold underline">...</a></p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</DashboardLayout>
+
+<script>
+    import { supabase } from '../../lib/supabase';
+
+    let currentTeam: any = null;
+
+    const loadingState = document.getElementById('loading-state') as HTMLDivElement;
+    const unauthorizedView = document.getElementById('unauthorized-view') as HTMLDivElement;
+    const noTeamView = document.getElementById('no-team-view') as HTMLDivElement;
+    const authorizedView = document.getElementById('authorized-view') as HTMLDivElement;
+    
+    const form = document.getElementById('submission-form') as HTMLFormElement;
+    const urlInput = document.getElementById('game_url') as HTMLInputElement;
+    const submissionMsg = document.getElementById('submission-msg') as HTMLParagraphElement;
+
+    const previousSubmission = document.getElementById('previous-submission') as HTMLDivElement;
+    const submittedLink = document.getElementById('submitted-link') as HTMLAnchorElement;
+
+    async function init() {
+        const { data: { user } } = await supabase.auth.getUser();
+        if(!user) return;
+
+        // 1. Verifica se o user é capitão de alguma equipa
+        const { data: ownedTeam } = await supabase
+            .from('teams')
+            .select('*')
+            .eq('captain_id', user.id)
+            .single();
+
+        // 2. Verifica se é membro (não capitão)
+        const { data: membership } = await supabase
+            .from('team_members')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
+
+        loadingState.classList.add('hidden');
+
+        if (ownedTeam) {
+            // É capitão
+            currentTeam = ownedTeam;
+            authorizedView.classList.remove('hidden');
+            checkPreviousSubmission(ownedTeam.id);
+        } else if (membership) {
+            // É membro mas não capitão
+            unauthorizedView.classList.remove('hidden');
+        } else {
+            // Não tem equipa
+            noTeamView.classList.remove('hidden');
+        }
+    }
+
+    async function checkPreviousSubmission(teamId: string) {
+        const { data } = await supabase
+            .from('submissions')
+            .select('*')
+            .eq('team_id', teamId)
+            .single();
+        
+        if (data) {
+            urlInput.value = data.file_url;
+            submittedLink.href = data.file_url;
+            submittedLink.textContent = data.file_url;
+            previousSubmission.classList.remove('hidden');
+        }
+    }
+
+    form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        submissionMsg.classList.add('hidden');
+        
+        const btn = form.querySelector('button') as HTMLButtonElement;
+        btn.disabled = true;
+
+        const { error } = await supabase
+            .from('submissions')
+            .upsert({ 
+                team_id: currentTeam.id, 
+                file_url: urlInput.value,
+                updated_at: new Date().toISOString()
+            }, { onConflict: 'team_id' }); // Assume team_id é unique
+        
+        btn.disabled = false;
+
+        if (error) {
+            submissionMsg.textContent = "Erro: " + error.message;
+            submissionMsg.classList.remove('hidden', 'text-green-500');
+            submissionMsg.classList.add('text-red-500');
+        } else {
+            submissionMsg.textContent = "Submissão guardada com sucesso!";
+            submissionMsg.classList.remove('hidden', 'text-red-500');
+            submissionMsg.classList.add('text-green-500');
+            await checkPreviousSubmission(currentTeam.id);
+        }
+    });
+
+    init();
+</script>

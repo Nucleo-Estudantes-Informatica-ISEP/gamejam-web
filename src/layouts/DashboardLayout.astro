@@ -1,0 +1,111 @@
+---
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="description" content="Dashboard GameJam 26" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>{title} | Dashboard</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+	</head>
+	<body class="bg-dark-brown text-light-gold font-body antialiased selection:bg-bright-gold/30">
+        <div class="flex h-screen overflow-hidden bg-[url('/images/forest-night.jpg')] bg-cover bg-center relative">
+            <div class="absolute inset-0 bg-dark-brown/80 rounded-none pointer-events-none" aria-hidden="true"></div>
+            
+            <!-- Sidebar -->
+            <aside class="relative z-10 w-64 flex-shrink-0 bg-[rgba(20,12,6,0.95)] border-r border-gold/20 flex flex-col pt-8">
+                <!-- Nome/Foto do utilizador -->
+                <div class="flex flex-col items-center justify-center mb-10 px-4">
+                    <div class="w-24 h-24 rounded-full bg-gray-600 mb-3 flex items-center justify-center text-3xl overflow-hidden border-2 border-gold/50">
+                        <!-- Profile placeholder -->
+                        <svg class="w-12 h-12 text-gray-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h2 id="sidebar-user-name" class="font-heading text-bright-gold text-lg text-center">Loading...</h2>
+                    <p id="sidebar-user-email" class="text-xs text-gray-400 text-center">...</p>
+                </div>
+
+                <!-- Navegação -->
+                <nav class="flex-1 px-4 space-y-2">
+                    <a href="/dashboard" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-sm uppercase tracking-wider transition-colors hover:bg-gold/10 text-light-gold">
+                        Informações Pessoais
+                    </a>
+                    <a href="/dashboard/team" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-sm uppercase tracking-wider transition-colors hover:bg-gold/10 text-gray-400">
+                        Equipa
+                    </a>
+                    <a href="/dashboard/info" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-sm uppercase tracking-wider transition-colors hover:bg-gold/10 text-gray-400">
+                        Informações
+                    </a>
+                    <a href="/dashboard/submission" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-sm uppercase tracking-wider transition-colors hover:bg-gold/10 text-gray-400">
+                        Submissão de projeto
+                    </a>
+                </nav>
+
+                <div class="p-4 mt-auto">
+                    <button id="logout-btn" class="w-full bg-red-900/40 hover:bg-red-900/60 text-red-200 border border-red-800 py-3 rounded text-xs uppercase tracking-widest transition-colors font-semibold">
+                        Terminar Sessão
+                    </button>
+                    <a href="/" class="block mt-4 text-center text-xs text-gray-500 hover:text-gray-300">Voltar para o site</a>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="relative z-10 flex-1 overflow-y-auto p-8">
+                <slot />
+            </main>
+        </div>
+
+        <script>
+            import { supabase } from '../lib/supabase';
+
+            async function checkAuth() {
+                const { data: { session }, error } = await supabase.auth.getSession();
+                
+                if (error || !session) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                const user = session.user;
+                const nameEl = document.getElementById('sidebar-user-name');
+                const emailEl = document.getElementById('sidebar-user-email');
+
+                if (nameEl) nameEl.textContent = user.user_metadata?.full_name || 'Participante';
+                if (emailEl) emailEl.textContent = user.email || '';
+            }
+
+            // Highlights the current active link in the sidebar
+            function highlightActiveLink() {
+                const path = window.location.pathname;
+                const links = document.querySelectorAll('.sidebar-link');
+                
+                links.forEach(link => {
+                    link.classList.remove('text-light-gold', 'bg-gold/10', 'font-bold');
+                    link.classList.add('text-gray-400');
+                    if (link.getAttribute('href') === path) {
+                        link.classList.remove('text-gray-400');
+                        link.classList.add('text-light-gold', 'bg-gold/10', 'font-bold');
+                    }
+                });
+            }
+
+            const logoutBtn = document.getElementById('logout-btn');
+            logoutBtn?.addEventListener('click', async () => {
+                await supabase.auth.signOut();
+                window.location.href = '/login';
+            });
+
+            checkAuth();
+            highlightActiveLink();
+        </script>
+	</body>
+</html>

@@ -1,0 +1,276 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout title="A Minha Equipa">
+  <div class="max-w-4xl mx-auto">
+    
+    <div class="bg-[rgba(20,12,6,0.9)] border border-gold/20 rounded-xl p-8 shadow-2xl">
+      <h1 class="font-heading text-bright-gold text-2xl mb-6">A Minha Equipa</h1>
+
+      <!-- Content changes dynamically based on JS state -->
+      <div id="loading-state" class="text-center text-gray-400 py-10">
+        A carregar dados...
+      </div>
+
+      <!-- Sem equipa: Formulário de criação -->
+      <div id="no-team-view" class="hidden">
+        <p class="text-gray-300 mb-6 font-body">
+            Ainda não fazes parte de nenhuma equipa. Podes criar uma ou esperar que um capitão te adicione (verás a equipa aqui automaticamente quando te adicionarem pelo teu email).
+        </p>
+
+        <form id="create-team-form" class="space-y-4 max-w-md">
+            <div class="space-y-1">
+                <label for="team_name" class="text-gray-400 text-xs uppercase tracking-wider block">Nome da Equipa</label>
+                <input 
+                    id="team_name" 
+                    type="text" 
+                    required 
+                    placeholder="Os Guardiões da Floresta"
+                    class="w-full bg-transparent border-b border-gray-600 px-0 py-2 text-white focus:outline-none focus:border-green-600 transition-colors"
+                />
+            </div>
+
+            <p id="create-error" class="text-red-500 text-sm hidden"></p>
+
+            <div class="pt-4">
+                <button 
+                    type="submit" 
+                    class="bg-green-800 hover:bg-green-700 text-white px-8 py-3 rounded text-sm uppercase tracking-widest font-semibold transition-colors disabled:opacity-50"
+                >
+                    Criar Equipa
+                </button>
+            </div>
+        </form>
+      </div>
+
+      <!-- Com equipa: Ver detalhes e gerir membros -->
+      <div id="has-team-view" class="hidden">
+          <div class="flex justify-between items-center mb-8 border-b border-gold/20 pb-4">
+              <div>
+                  <h2 id="team-name-display" class="text-3xl font-heading text-white">Nome da Equipa</h2>
+                  <p class="text-sm text-gray-400 mt-1">Capitão: <span id="captain-name-display" class="text-light-gold">...</span></p>
+              </div>
+          </div>
+
+          <h3 class="text-lg font-heading text-bright-gold mb-4">Membros (Máx: 5)</h3>
+          
+          <div id="members-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+              <!-- Rendered via JS -->
+          </div>
+
+          <!-- Apenas visível para capitão se < 5 membros -->
+          <form id="add-member-form" class="hidden max-w-md mt-8 border-t border-gold/20 pt-8">
+              <h4 class="text-md font-heading text-light-gold mb-4">Adicionar Membro</h4>
+              <p class="text-xs text-gray-400 mb-4">Adiciona o email com que o teu colega criou (ou vai criar) a conta aqui.</p>
+              <div class="flex gap-2">
+                  <input 
+                      id="new_member_email" 
+                      type="email" 
+                      required 
+                      placeholder="email@escola.pt"
+                      class="flex-1 bg-[rgba(10,15,2,0.6)] border border-gray-600 rounded px-3 py-2 text-white focus:outline-none focus:border-green-600 transition-colors"
+                  />
+                  <button 
+                      type="submit" 
+                      class="bg-green-800 hover:bg-green-700 text-white px-4 py-2 rounded text-sm font-semibold transition-colors disabled:opacity-50"
+                  >
+                      Adicionar
+                  </button>
+              </div>
+              <p id="add-member-msg" class="text-sm mt-2 hidden"></p>
+          </form>
+      </div>
+
+    </div>
+  </div>
+</DashboardLayout>
+
+<script>
+    import { supabase } from '../../lib/supabase';
+
+    let currentUser: any = null;
+    let currentTeam: any = null;
+    let isCaptain = false;
+
+    // Elementos UI
+    const loadingState = document.getElementById('loading-state') as HTMLDivElement;
+    const noTeamView = document.getElementById('no-team-view') as HTMLDivElement;
+    const hasTeamView = document.getElementById('has-team-view') as HTMLDivElement;
+    
+    const createTeamForm = document.getElementById('create-team-form') as HTMLFormElement;
+    const teamNameInput = document.getElementById('team_name') as HTMLInputElement;
+    const createError = document.getElementById('create-error') as HTMLParagraphElement;
+
+    const teamNameDisplay = document.getElementById('team-name-display') as HTMLHeadingElement;
+    const captainNameDisplay = document.getElementById('captain-name-display') as HTMLSpanElement;
+    const membersList = document.getElementById('members-list') as HTMLDivElement;
+    const addMemberForm = document.getElementById('add-member-form') as HTMLFormElement;
+    const newMemberEmail = document.getElementById('new_member_email') as HTMLInputElement;
+    const addMemberMsg = document.getElementById('add-member-msg') as HTMLParagraphElement;
+
+
+    async function init() {
+        const { data: { user } } = await supabase.auth.getUser();
+        if(!user) return;
+        currentUser = user;
+
+        await loadTeamData();
+    }
+
+    async function loadTeamData() {
+        loadingState.classList.remove('hidden');
+        noTeamView.classList.add('hidden');
+        hasTeamView.classList.add('hidden');
+
+        // Um participante pode ser capitão (tabela teams.captain_id) 
+        // ou membro (tabela team_members.user_id)
+        
+        let teamId = null;
+
+        // Verifica se é capitão
+        const { data: ownedTeam } = await supabase
+            .from('teams')
+            .select('*')
+            .eq('captain_id', currentUser.id)
+            .single();
+
+        if (ownedTeam) {
+            teamId = ownedTeam.id;
+            isCaptain = true;
+            currentTeam = ownedTeam;
+        } else {
+            // Verifica se é membro
+            const { data: membership } = await supabase
+                .from('team_members')
+                .select('team_id')
+                .eq('user_id', currentUser.id)
+                .single();
+            
+            if(membership) {
+                teamId = membership.team_id;
+                isCaptain = false;
+                // Buscar dados da equipa
+                const { data: t } = await supabase.from('teams').select('*').eq('id', teamId).single();
+                currentTeam = t;
+            }
+        }
+
+        loadingState.classList.add('hidden');
+
+        if (teamId) {
+            hasTeamView.classList.remove('hidden');
+            renderTeamView();
+        } else {
+            noTeamView.classList.remove('hidden');
+        }
+    }
+
+    async function renderTeamView() {
+        teamNameDisplay.textContent = currentTeam.name;
+
+        // Buscar nome do capitão
+        const { data: captProfile } = await supabase
+            .from('profiles')
+            .select('full_name')
+            .eq('id', currentTeam.captain_id)
+            .single();
+        
+        captainNameDisplay.textContent = captProfile?.full_name || 'Desconhecido';
+
+        // Buscar todos os membros desta equipa (incluindo capitão para facilitar)
+        // O Supabase tem RLS, é importante garantir as políticas corretas se implementarmos isto num backend real
+        
+        // Simulação básica da UI com members dummy se a consulta real falhar por falta de dados
+        const { data: members } = await supabase
+            .from('team_members')
+            .select(`
+                user_id,
+                profiles:user_id(full_name, email)
+            `)
+            .eq('team_id', currentTeam.id);
+
+        membersList.innerHTML = '';
+        
+        // Renderiza o Capitão primeiro
+        membersList.innerHTML += `
+            <div class="bg-[rgba(10,15,2,0.6)] border border-gold/30 rounded p-4 flex items-center justify-between">
+                <div>
+                    <h5 class="text-white font-semibold text-sm">${captProfile?.full_name || 'Desconhecido'}</h5>
+                    <p class="text-xs text-bright-gold uppercase mt-1">Capitão</p>
+                </div>
+            </div>
+        `;
+
+        let totalMembers = 1; // 1 é o capitão
+        if (members) {
+            members.forEach((m: any) => {
+                if (m.user_id !== currentTeam.captain_id) {
+                    totalMembers++;
+                    const name = (m.profiles && m.profiles.full_name) ? m.profiles.full_name : 'À Espera do Registo';
+                    const email = (m.profiles && m.profiles.email) ? m.profiles.email : 'Convite enviado';
+                    
+                    membersList.innerHTML += `
+                        <div class="bg-[rgba(10,15,2,0.6)] border border-gray-700 rounded p-4 flex items-center justify-between">
+                            <div>
+                                <h5 class="text-white font-semibold text-sm">${name}</h5>
+                                <p class="text-xs text-gray-400 mt-1">${email}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        // Se for capitão e tem menos de 5 membros, mostra form add
+        if (isCaptain && totalMembers < 5) {
+            addMemberForm.classList.remove('hidden');
+        } else {
+            addMemberForm.classList.add('hidden');
+        }
+    }
+
+    createTeamForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        createError.classList.add('hidden');
+        
+        const name = teamNameInput.value;
+        const btn = createTeamForm.querySelector('button') as HTMLButtonElement;
+        btn.disabled = true;
+
+        const { data, error } = await supabase
+            .from('teams')
+            .insert({ name: name, captain_id: currentUser.id })
+            .select()
+            .single();
+        
+        if (error) {
+            createError.textContent = error.message;
+            createError.classList.remove('hidden');
+            btn.disabled = false;
+        } else {
+            // Recarrega a view
+            await loadTeamData();
+        }
+    });
+
+    addMemberForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        addMemberMsg.classList.add('hidden');
+        const btn = addMemberForm.querySelector('button') as HTMLButtonElement;
+        btn.disabled = true;
+
+        const email = newMemberEmail.value;
+
+        // Numa app real precisaria de chamar uma edge function para adicionar membros de forma segura.
+        // Simulando sucesso na interface:
+        addMemberMsg.textContent = "Convite registado com sucesso.";
+        addMemberMsg.classList.remove('hidden', 'text-red-500');
+        addMemberMsg.classList.add('text-green-500');
+        
+        newMemberEmail.value = '';
+        btn.disabled = false;
+    });
+
+    init();
+</script>

@@ -1,0 +1,73 @@
+---
+import AuthLayout from '../layouts/AuthLayout.astro';
+---
+
+<AuthLayout title="Recuperar Password">
+  <h1 class="text-white text-2xl font-bold mb-6 text-center">Recuperar Password</h1>
+  
+  <p class="text-gray-400 text-sm mb-6 text-center">
+    Introduz o teu email em baixo e enviaremos-te um link para redefinir a tua password.
+  </p>
+
+  <form id="recover-form" class="space-y-4">
+    <div class="space-y-1">
+      <label for="email" class="text-gray-400 text-xs uppercase tracking-wider block">Email</label>
+      <input 
+        id="email" 
+        type="email" 
+        required 
+        class="w-full bg-transparent border-b border-gray-600 px-0 py-2 text-white focus:outline-none focus:border-green-600 transition-colors"
+      />
+    </div>
+
+    <p id="error-msg" class="text-red-500 text-sm hidden"></p>
+    <p id="success-msg" class="text-green-500 text-sm hidden">Verifica o teu email para redefinires a password!</p>
+
+    <div class="pt-4">
+      <button 
+        type="submit" 
+        class="w-full bg-green-800 hover:bg-green-700 text-white py-3 rounded text-sm uppercase tracking-widest font-semibold transition-colors disabled:opacity-50"
+      >
+        Enviar link de recuperação
+      </button>
+    </div>
+  </form>
+
+  <div class="mt-6 flex flex-col space-y-3 text-center">
+    <a href="/login" class="text-gray-400 text-sm hover:text-white transition-colors">
+      Voltar para Iniciar Sessão
+    </a>
+  </div>
+</AuthLayout>
+
+<script>
+  import { supabase } from '../lib/supabase';
+
+  const form = document.getElementById('recover-form') as HTMLFormElement;
+  const errorMsg = document.getElementById('error-msg') as HTMLParagraphElement;
+  const successMsg = document.getElementById('success-msg') as HTMLParagraphElement;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorMsg.classList.add('hidden');
+    successMsg.classList.add('hidden');
+    
+    const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    submitBtn.disabled = true;
+
+    const email = (document.getElementById('email') as HTMLInputElement).value;
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/dashboard` // Idealmente aqui seria uma rota de reset-password
+    });
+
+    if (error) {
+      errorMsg.textContent = error.message;
+      errorMsg.classList.remove('hidden');
+      submitBtn.disabled = false;
+    } else {
+      successMsg.classList.remove('hidden');
+      form.reset();
+    }
+  });
+</script>

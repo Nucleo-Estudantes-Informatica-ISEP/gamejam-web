@@ -1,0 +1,104 @@
+---
+import AuthLayout from '../layouts/AuthLayout.astro';
+---
+
+<AuthLayout title="Criar uma conta">
+  <h1 class="text-white text-2xl font-bold mb-6 text-center">Criar uma conta</h1>
+  
+  <form id="signup-form" class="space-y-4">
+    <div class="space-y-1">
+      <label for="name" class="text-gray-400 text-xs uppercase tracking-wider block">Nome</label>
+      <input 
+        id="name" 
+        type="text" 
+        required 
+        class="w-full bg-transparent border-b border-gray-600 px-0 py-2 text-white focus:outline-none focus:border-green-600 transition-colors"
+      />
+    </div>
+
+    <div class="space-y-1">
+      <label for="email" class="text-gray-400 text-xs uppercase tracking-wider block">Email</label>
+      <input 
+        id="email" 
+        type="email" 
+        required 
+        class="w-full bg-transparent border-b border-gray-600 px-0 py-2 text-white focus:outline-none focus:border-green-600 transition-colors"
+      />
+    </div>
+
+    <div class="space-y-1">
+      <label for="password" class="text-gray-400 text-xs uppercase tracking-wider block">Password (mínimo 6 chars)</label>
+      <input 
+        id="password" 
+        type="password" 
+        required 
+        minlength="6"
+        class="w-full bg-transparent border-b border-gray-600 px-0 py-2 text-white focus:outline-none focus:border-green-600 transition-colors"
+      />
+    </div>
+
+    <p id="error-msg" class="text-red-500 text-sm hidden"></p>
+    <p id="success-msg" class="text-green-500 text-sm hidden">Conta criada! Verifica o teu email ou faz login.</p>
+
+    <div class="pt-4">
+      <button 
+        type="submit" 
+        class="w-full bg-green-800 hover:bg-green-700 text-white py-3 rounded text-sm uppercase tracking-widest font-semibold transition-colors disabled:opacity-50"
+      >
+        Registar
+      </button>
+    </div>
+  </form>
+
+  <div class="mt-6 flex flex-col space-y-3 text-center">
+    <a href="/login" class="text-gray-400 text-sm hover:text-white transition-colors">
+      Já tens conta? Iniciar Sessão
+    </a>
+  </div>
+</AuthLayout>
+
+<script>
+  import { supabase } from '../lib/supabase';
+
+  const form = document.getElementById('signup-form') as HTMLFormElement;
+  const errorMsg = document.getElementById('error-msg') as HTMLParagraphElement;
+  const successMsg = document.getElementById('success-msg') as HTMLParagraphElement;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorMsg.classList.add('hidden');
+    successMsg.classList.add('hidden');
+    
+    const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    submitBtn.disabled = true;
+
+    const email = (document.getElementById('email') as HTMLInputElement).value;
+    const password = (document.getElementById('password') as HTMLInputElement).value;
+    const name = (document.getElementById('name') as HTMLInputElement).value;
+
+    // Regista no Supabase Auth
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: name
+        }
+      }
+    });
+
+    if (error) {
+      errorMsg.textContent = error.message;
+      errorMsg.classList.remove('hidden');
+      submitBtn.disabled = false;
+    } else {
+      successMsg.classList.remove('hidden');
+      form.reset();
+      
+      // Opcional: Redirecionar para login passado uns segundos
+      setTimeout(() => {
+        window.location.href = '/login';
+      }, 3000);
+    }
+  });
+</script>

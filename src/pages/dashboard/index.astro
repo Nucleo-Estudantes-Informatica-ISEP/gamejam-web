@@ -1,0 +1,152 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout title="Informações Pessoais">
+  <div class="max-w-3xl mx-auto">
+    
+    <div class="bg-[rgba(20,12,6,0.9)] border border-gold/20 rounded-xl p-8 shadow-2xl">
+      <h1 class="font-heading text-bright-gold text-2xl mb-6">Informações Pessoais</h1>
+
+      <form id="profile-form" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-1">
+                <label for="name" class="text-gray-400 text-xs uppercase tracking-wider block">Nome completo</label>
+                <input 
+                    id="name" 
+                    type="text" 
+                    required 
+                    class="w-full bg-transparent border-b border-gray-600 px-0 py-2 text-white focus:outline-none focus:border-green-600 transition-colors"
+                />
+            </div>
+
+            <div class="space-y-1">
+                <label for="birthdate" class="text-gray-400 text-xs uppercase tracking-wider block">Data de Nascimento</label>
+                <input 
+                    id="birthdate" 
+                    type="date" 
+                    class="w-full bg-transparent border-b border-gray-600 px-0 py-2 text-white focus:outline-none focus:border-green-600 transition-colors"
+                />
+            </div>
+
+            <div class="space-y-1">
+                <label for="institution" class="text-gray-400 text-xs uppercase tracking-wider block">Instituição de Ensino</label>
+                <input 
+                    id="institution" 
+                    type="text" 
+                    placeholder="Ex: ISEP"
+                    class="w-full bg-transparent border-b border-gray-600 px-0 py-2 text-white focus:outline-none focus:border-green-600 transition-colors"
+                />
+            </div>
+
+            <div class="space-y-1">
+                <label for="student_num" class="text-gray-400 text-xs uppercase tracking-wider block">Número de Aluno (Opcional)</label>
+                <input 
+                    id="student_num" 
+                    type="text" 
+                    class="w-full bg-transparent border-b border-gray-600 px-0 py-2 text-white focus:outline-none focus:border-green-600 transition-colors"
+                />
+            </div>
+            
+            <div class="space-y-1 md:col-span-2">
+                <label for="dietary" class="text-gray-400 text-xs uppercase tracking-wider block">Restrições Alimentares</label>
+                <input 
+                    id="dietary" 
+                    type="text" 
+                    placeholder="Ex: Vegetariano, Sem glúten..."
+                    class="w-full bg-transparent border-b border-gray-600 px-0 py-2 text-white focus:outline-none focus:border-green-600 transition-colors"
+                />
+            </div>
+        </div>
+
+        <p id="msg-feedback" class="text-sm hidden"></p>
+
+        <div class="pt-6 flex justify-end">
+            <button 
+                type="submit" 
+                class="bg-green-800 hover:bg-green-700 text-white px-8 py-3 rounded text-sm uppercase tracking-widest font-semibold transition-colors disabled:opacity-50"
+            >
+                Salvar Definições
+            </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</DashboardLayout>
+
+<script>
+    import { supabase } from '../../lib/supabase';
+
+    const form = document.getElementById('profile-form') as HTMLFormElement;
+    const msgFeedback = document.getElementById('msg-feedback') as HTMLParagraphElement;
+
+    // Elementos de input
+    const nameInput = document.getElementById('name') as HTMLInputElement;
+    const birthdateInput = document.getElementById('birthdate') as HTMLInputElement;
+    const institutionInput = document.getElementById('institution') as HTMLInputElement;
+    const studentNumInput = document.getElementById('student_num') as HTMLInputElement;
+    const dietaryInput = document.getElementById('dietary') as HTMLInputElement;
+
+    async function loadProfile() {
+        const { data: { user } } = await supabase.auth.getUser();
+        if(!user) return;
+
+        // Preencher nome do auth
+        if(user.user_metadata?.full_name) {
+            nameInput.value = user.user_metadata.full_name;
+        }
+
+        // Buscar dados da tabela 'profiles'
+        const { data, error } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', user.id)
+            .single();
+
+        if (data) {
+            if(data.full_name) nameInput.value = data.full_name;
+            if(data.birth_date) birthdateInput.value = data.birth_date;
+            if(data.institution) institutionInput.value = data.institution;
+            if(data.student_number) studentNumInput.value = data.student_number;
+            if(data.dietary_restrictions) dietaryInput.value = data.dietary_restrictions;
+        }
+    }
+
+    form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        msgFeedback.classList.add('hidden');
+        const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+        submitBtn.disabled = true;
+
+        const { data: { user } } = await supabase.auth.getUser();
+        if(!user) return;
+
+        // Fazer upsert no supabase database
+        const { error } = await supabase
+            .from('profiles')
+            .upsert({
+                id: user.id,
+                full_name: nameInput.value,
+                birth_date: birthdateInput.value || null,
+                institution: institutionInput.value,
+                student_number: studentNumInput.value,
+                dietary_restrictions: dietaryInput.value,
+                updated_at: new Date().toISOString(),
+            });
+
+        submitBtn.disabled = false;
+        
+        if (error) {
+            msgFeedback.textContent = "Erro ao guardar informações: " + error.message;
+            msgFeedback.classList.remove('hidden', 'text-green-500');
+            msgFeedback.classList.add('text-red-500');
+        } else {
+            msgFeedback.textContent = "Informações atualizadas com sucesso.";
+            msgFeedback.classList.remove('hidden', 'text-red-500');
+            msgFeedback.classList.add('text-green-500');
+        }
+    });
+
+    loadProfile();
+</script>

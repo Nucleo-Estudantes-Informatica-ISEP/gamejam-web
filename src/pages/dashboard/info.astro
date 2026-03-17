@@ -1,0 +1,31 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout title="Informações do Evento">
+  <div class="max-w-4xl mx-auto space-y-8">
+    
+    <div class="bg-[rgba(20,12,6,0.9)] border border-gold/20 rounded-xl p-8 shadow-2xl">
+      <h1 class="font-heading text-bright-gold text-2xl mb-6">Informações do Evento</h1>
+      
+      <div class="prose prose-invert prose-p:text-gray-300 prose-headings:text-light-gold max-w-none">
+        <h3>Calendário da GameJam</h3>
+        <ul>
+            <li><strong>27 Março, 18:00</strong> — Abertura da GameJam e Anúncio do Tema</li>
+            <li><strong>28 Março</strong> — Checkpoint Intermédio</li>
+            <li><strong>29 Março, 18:00</strong> — Fim do prazo de Submissão</li>
+            <li><strong>29 Março, 19:30</strong> — Apresentação dos Jogos aos Júris</li>
+        </ul>
+
+        <h3 class="mt-8">Regras Gerais</h3>
+        <p>1. As equipas podem ter no máximo 5 elementos.</p>
+        <p>2. Todo o código e assets devem ser criados durante o evento, exceto ferramentas de terceiros declaradas previamente (motores de jogo, sons livres de direitos, etc).</p>
+        <p>3. A submissão do projeto final deve ser feita apenas pelo capitão da equipa, nesta mesma plataforma, no separador "Submissão de Projeto".</p>
+        <p>4. Divirtam-se e respeitem todos os participantes e organização!</p>
+
+        <h3 class="mt-8">Dúvidas?</h3>
+        <p>Enviem um email para a coordenação em: <a href="mailto:geral@nei.isep.ipp.pt" class="text-green-500 hover:text-green-400">geral@nei.isep.ipp.pt</a></p>
+      </div>
+    </div>
+  </div>
+</DashboardLayout>
