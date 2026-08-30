@@ -23,3 +23,8 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 pnpm-lock.yaml
+
+# Local environment files (NEI)
+.env*
+!.env.example
+!**/.env.example
