@@ -15,6 +15,7 @@
       </h2>
 
       <div 
+        id="countdown-timer"
         class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-2 mb-10" 
         role="timer" 
         aria-labelledby="countdown-heading"
@@ -60,6 +61,15 @@
 
 <script>
   const TARGET = new Date('2026-03-27T18:00:00').getTime();
+  const END = new Date('2026-03-29T18:00:00').getTime();
+
+  // Archive state: after the event ends, replace the countdown with a closing message.
+  if (Date.now() >= END) {
+    const heading = document.getElementById('countdown-heading');
+    const timer = document.getElementById('countdown-timer');
+    if (heading) heading.textContent = 'GAMEJAM 26 ENDED';
+    if (timer) timer.style.display = 'none';
+  }
 
   function pad(n: number): string {
     return String(n).padStart(2, '0');
