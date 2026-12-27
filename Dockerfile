@@ -1,20 +1,22 @@
-FROM node:24-alpine AS builder
+# syntax=docker/dockerfile:1
 
+FROM node:26.14.0-alpine AS deps
 WORKDIR /app
+# Node 26 does not ship Corepack. Install it to get the pnpm version in package.json.
+RUN npm install --global corepack@0.34.5 && corepack enable
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store,sharing=locked \
+  pnpm config set store-dir /pnpm/store && \
+  pnpm install --frozen-lockfile
 
+FROM deps AS build
 COPY . .
-RUN npm run build
+RUN pnpm build
 
-FROM nginx:1.29-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runner
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
 
-COPY --from=builder /app/dist /usr/share/nginx/html
-
-EXPOSE 80
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
-
-CMD ["nginx", "-g", "daemon off;"]
+USER nginx
+EXPOSE 8080

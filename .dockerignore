@@ -1,6 +1,11 @@
-node_modules
-dist
+.astro
 .git
-.gitignore
-.DS_Store
-npm-debug.log*
+.github
+.agents
+.claude
+dist
+node_modules
+
+.env
+.env.*
+!.env.example
