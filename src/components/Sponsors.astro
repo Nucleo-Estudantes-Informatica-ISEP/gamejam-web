@@ -1,0 +1,111 @@
+---
+// Placeholder sponsors — replace with real logos/hrefs when available
+const patrocinadores = [
+  {
+    name: "Gilt",
+    logo: "/images/sponsors/gilt.png",
+    href: "https://gilt.isep.ipp.pt/",
+  },
+  {
+    name: "Cuboo Experience",
+    logo: "/images/sponsors/cuboo.png",
+    href: "https://cubooexp.com/en/",
+  },
+  {
+    name: "Red Bull",
+    logo: "/images/sponsors/red-bull.png",
+    href: "https://www.redbull.com/pt-pt",
+  },
+];
+
+const agradecimentos = [
+  {
+    name: "AEISEP",
+    logo: "/images/acknowledgments/aeisep.png",
+    href: "https://www.aeisep.pt/",
+  },
+  {
+    name: "DEI",
+    logo: "/images/acknowledgments/dei.png",
+    href: "https://www.dei.isep.ipp.pt/",
+  },
+  {
+    name: "ISEP",
+    logo: "/images/acknowledgments/isep.png",
+    href: "https://www.isep.ipp.pt/",
+  },
+];
+---
+
+<section
+  class="min-h-screen bg-cover bg-center relative flex items-center py-16"
+  style="background-image: url('/images/forest-night.jpg');"
+  aria-labelledby="sponsors-heading"
+>
+  <div class="absolute inset-0 bg-dark-brown/65" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-4 w-full space-y-20">
+    <div>
+      <h2
+        id="sponsors-heading"
+        class="font-heading text-bright-gold text-4xl md:text-5xl text-center mb-10 drop-shadow-lg tracking-wide"
+      >
+        PATROCINADORES
+      </h2>
+
+      <div class="flex flex-wrap justify-center gap-6">
+        {patrocinadores.map((sponsor) => (
+          <a
+            href={sponsor.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group bg-[rgba(27,18,7,0.7)] rounded-xl border border-gold/20 flex items-center justify-center h-28 p-6 transition-all duration-200 hover:border-gold/70 hover:bg-[rgba(27,18,7,0.9)] hover:scale-[1.05] w-full sm:w-[calc(50%-1.5rem)] md:w-[calc(25%-1.5rem)] min-w-[200px] sm:min-w-[240px] max-w-[300px]"
+          >
+            {sponsor.logo ? (
+              <img
+                src={sponsor.logo}
+                alt={sponsor.name}
+                class="max-h-full max-w-full object-contain"
+              />
+            ) : (
+              <span class="text-gold/60 group-hover:text-gold text-sm text-center font-medium uppercase tracking-wider">
+                {sponsor.name}
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2
+        class="font-heading text-bright-gold text-4xl md:text-5xl text-center mb-10 drop-shadow-lg tracking-wide"
+      >
+        AGRADECIMENTOS
+      </h2>
+
+      <div class="flex flex-wrap justify-center gap-4 md:gap-6">
+        {agradecimentos.map((partner) => (
+          <a
+            href={partner.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group bg-[rgba(27,18,7,0.7)] rounded-xl border border-gold/20 flex items-center justify-center h-24 md:h-28 p-4 transition-all duration-200 hover:border-gold/70 hover:bg-[rgba(27,18,7,0.9)] hover:scale-[1.05] w-[calc(50%-1rem)] md:w-[calc(25%-1.5rem)] min-w-[140px] sm:min-w-[160px] md:min-w-[220px] max-w-[260px]"
+          >
+            {partner.logo ? (
+              <img
+                src={partner.logo}
+                alt={partner.name}
+                class="max-h-full max-w-full object-contain"
+              />
+            ) : (
+              <span class="text-gold/60 group-hover:text-gold text-xs md:text-sm text-center font-medium">
+                {partner.name}
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

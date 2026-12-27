@@ -1,0 +1,193 @@
+---
+const jurors = [
+  {
+    name: "Thiago Barrionuevo",
+    role: "Cuboo Experience",
+    img: "thiago-barrionuevo.jpeg",
+    bio: 'Thiago Barrionuevo é o fundador e CEO da Cuboo Experience, bem como o responsável pelo desenvolvimento do jogo digital cooperativo "Sobreviventes", focado em contextos de aprendizagem e desenvolvimento organizacional. Ele ganha especial destaque por ser o único orador de língua portuguesa confirmado para a edição da GamiCon48V, onde apresentará no palco internacional a abordagem da Cuboo sobre aprendizagem experiencial, jogos corporativos e desenvolvimento humano. A sua atuação é guiada pela convicção de que a aprendizagem é mais divertida, efetiva e duradoura através de experiências dinâmicas, imersivas e transformadoras, defendendo a visão de que "a vida é um Jogo!".',
+  },
+  {
+    name: "Prof. Vaz de Carvalho",
+    role: "Gilt",
+    img: "vaz-de-carvalho.jpeg",
+    bio: "Carlos Vaz de Carvalho é Professor Coordenador no Departamento de Engenharia Informática do Instituto Superior de Engenharia do Porto (ISEP) e Diretor da Virtual Campus Lda, uma empresa dedicada ao Technology Enhanced Learning e ao desenvolvimento de Serious Games. Doutorado em Tecnologias e Sistemas de Informação pela Universidade do Minho, conta com uma carreira académica e de investigação de excelência, tendo lecionado mais de 20 unidades curriculares e orientado dezenas de teses. Para além da sua vasta produção científica, com mais de 250 publicações e envolvimento em dezenas de projetos europeus e nacionais, assumiu papéis de grande relevância na gestão académica e institucional, atuando como Diretor do Departamento de Engenharia Informática do ISEP, Diretor de E-Learning da mesma instituição, e Presidente do Capítulo Português da IEEE Education Society.",
+  },
+  {
+    name: "Moisés Moreira",
+    role: "Freelancer",
+    img: "moises-moreira.jpeg",
+    bio: "Moisés Moreira é um engenheiro de software e professor de programação sediado em Barcelos, Portugal, que se descreve como um profissional ambicioso e com um forte espírito de equipa. Atualmente, atua como freelancer nas áreas de desenvolvimento de videojogos (Unity), aplicações e web, ao mesmo tempo que leciona no Instituto Politécnico do Cávado e do Ave (IPCA). Foi também no IPCA que concluiu a sua licenciatura e o seu mestrado em Engenharia em Desenvolvimento de Jogos Digitais, ambos com a nota de 17 valores. O seu percurso profissional é marcado pela inovação tecnológica aplicada à saúde, destacando-se o seu trabalho como investigador científico no desenvolvimento de videojogos interativos em realidade virtual, integrados com robôs KUKA, para a reabilitação física de ombros. Com passagens anteriores por instituições e empresas como a Universidade do Minho e o Brandit Group, Moisés complementa o seu perfil técnico com a vertente de formação, atestada pelo seu Certificado de Competências Pedagógicas (CCP) emitido pelo IEFP.",
+  },
+];
+---
+
+<section
+  class="relative flex items-center py-16"
+  aria-labelledby="jury-heading"
+>
+  <div class="relative z-10 max-w-5xl mx-auto px-4 w-full">
+    <h2
+      id="jury-heading"
+      class="font-heading text-bright-gold text-4xl md:text-6xl text-center mb-12 drop-shadow-lg tracking-wide"
+    >
+      JÚRI
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {jurors.map((juror) => (
+        <div class="bg-[rgba(27,18,7,0.85)] rounded-2xl p-8 border border-gold/20 flex flex-col items-center text-center shadow-lg">
+          {/* Clickable image */}
+          <button
+            type="button"
+            class="w-full group rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-bright-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(27,18,7,0.85)]"
+            data-juror="true"
+            data-name={juror.name}
+            data-role={juror.role}
+            data-bio={juror.bio}
+            data-img={`/images/juries/${juror.img}`}
+            aria-label={`Sobre ${juror.name}`}
+          >
+            <img
+              src={`/images/juries/${juror.img}`}
+              alt={juror.name}
+              class="w-full aspect-square rounded-lg object-cover border border-gold/20 mb-6 transition-transform duration-200 group-hover:scale-[1.02]"
+            />
+          </button>
+
+          <h3 class="font-heading text-bright-gold text-xl mb-1">
+            {juror.name}
+          </h3>
+          <p class="text-light-gold text-sm">{juror.role}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<div
+  id="jury-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center px-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="jury-modal-name"
+>
+  <button
+    type="button"
+    class="absolute inset-0 bg-[rgba(6,7,3,0.85)] backdrop-blur-sm"
+    aria-label="Fechar"
+    data-modal-close="true"
+  ></button>
+
+  <div
+    class="relative z-10 w-full max-w-5xl max-h-[90vh] md:max-h-none bg-[rgba(20,12,6,0.98)] border border-gold/30 rounded-3xl overflow-y-auto md:overflow-hidden shadow-2xl"
+  >
+    <button
+      type="button"
+      class="absolute right-6 top-6 z-20 text-light-gold/60 hover:text-bright-gold transition-colors"
+      data-modal-close="true"
+      aria-label="Fechar"
+    >
+      <span class="text-xs uppercase tracking-[0.2em]">Fechar</span>
+    </button>
+
+    <div class="flex flex-col md:flex-row md:items-stretch">
+      <div class="w-full md:w-[350px] md:shrink-0">
+        <img
+          id="jury-modal-img"
+          src=""
+          alt=""
+          class="w-full h-full object-cover border-b md:border-b-0 md:border-r border-gold/20"
+        >
+      </div>
+
+      <div class="flex-grow p-8 md:p-12 flex flex-col justify-center text-left">
+        <h3
+          id="jury-modal-name"
+          class="font-heading text-bright-gold text-3xl md:text-4xl mb-2"
+        >
+          Júri
+        </h3>
+        <p
+          id="jury-modal-role"
+          class="text-gold/80 font-medium tracking-widest uppercase text-sm mb-6"
+        ></p>
+
+        <div class="w-12 h-1 bg-gold/30 mb-6"></div>
+
+        <p
+          id="jury-modal-bio"
+          class="text-light-gold/90 text-base md:text-lg leading-relaxed max-h-[60vh] md:max-h-[450px] overflow-y-auto pr-4 custom-scrollbar"
+        ></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 1. Define the Juror interface for the data object
+interface Juror {
+  name: string | null;
+  role: string | null;
+  bio: string | null;
+  img: string | null;
+}
+
+// 2. Use Type Casting (as ...) to tell TS these are specific HTML elements
+const modal = document.getElementById("jury-modal") as HTMLDivElement | null;
+const nameEl = document.getElementById(
+  "jury-modal-name",
+) as HTMLHeadingElement | null;
+const roleEl = document.getElementById(
+  "jury-modal-role",
+) as HTMLParagraphElement | null;
+const bioEl = document.getElementById(
+  "jury-modal-bio",
+) as HTMLParagraphElement | null;
+const imgEl = document.getElementById(
+  "jury-modal-img",
+) as HTMLImageElement | null;
+
+// 3. Define the parameter type
+const openModal = (data: Juror) => {
+  if (!modal || !nameEl || !roleEl || !bioEl || !imgEl) return;
+
+  // Use nullish coalescing to ensure we don't pass null to textContent/src
+  nameEl.textContent = data.name ?? "";
+  roleEl.textContent = data.role ?? "";
+  bioEl.textContent = data.bio ?? "";
+  imgEl.src = data.img ?? "";
+  imgEl.alt = data.name ?? "";
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  document.body.style.overflow = "hidden";
+};
+
+const closeModal = () => {
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  document.body.style.overflow = "";
+};
+
+// 4. Handle button clicks with proper type casting for the event target
+document.querySelectorAll('[data-juror="true"]').forEach((el) => {
+  const button = el as HTMLButtonElement; // Cast here so getAttribute is safe
+  button.addEventListener("click", () => {
+    openModal({
+      name: button.getAttribute("data-name"),
+      role: button.getAttribute("data-role"),
+      bio: button.getAttribute("data-bio"),
+      img: button.getAttribute("data-img"),
+    });
+  });
+});
+
+document.querySelectorAll('[data-modal-close="true"]').forEach((button) => {
+  button.addEventListener("click", closeModal);
+});
+
+document.addEventListener("keydown", (event: KeyboardEvent) => {
+  if (event.key === "Escape") closeModal();
+});
+</script>
