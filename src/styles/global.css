@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+/* Tokens of the 2026 design, used by the components in src/components. */
+@theme {
+  --color-dark-green: #182102;
+  --color-gold: #c8a863;
+  --color-bright-gold: #ffcc5e;
+  --color-light-gold: #ffde96;
+  --color-dark-brown: #1b1207;
+  --color-dark: #141414;
+  --font-heading: "Carter One", cursive;
+  --font-countdown: "Coolvetica", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
