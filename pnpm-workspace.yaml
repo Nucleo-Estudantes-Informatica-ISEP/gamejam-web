@@ -1,3 +1,10 @@
 allowBuilds:
   esbuild: true
   sharp: true
+
+# svgo (through Astro) depends on css-what and domutils versions with known
+# vulnerabilities: css-what < 8.1.0, and domutils <= 4.0.2
+# (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr).
+overrides:
+  css-what: ^8.1.0
+  domutils: ^4.1.0
