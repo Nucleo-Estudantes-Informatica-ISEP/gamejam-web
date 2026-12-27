@@ -8,5 +8,10 @@ export default defineConfig({
   output: "static",
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // Never inline scripts: the nginx Content-Security-Policy allows scripts
+      // from the same origin only.
+      assetsInlineLimit: 0,
+    },
   },
 });
