@@ -1,28 +1,13 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero.astro';
-import InfoSection from '../components/InfoSection.astro';
-import Countdown from '../components/Countdown.astro';
-import Jury from '../components/Jury.astro';
-import Prizes from '../components/Prizes.astro';
-import Sponsors from '../components/Sponsors.astro';
-import Footer from '../components/Footer.astro';
+import { edition } from "../data/edition/edition.ts";
+import Layout from "../layouts/Layout.astro";
+
+const title = `${edition.name} ${edition.year}`;
 ---
 
-<Layout>
-  <!-- Shared background: Hero + InfoSection seamlessly continuous -->
-  <div class="relative bg-cover bg-center" style="background-image: url('/images/forest-day.jpg');">
-    <div class="absolute inset-0 bg-dark-green/40 pointer-events-none" aria-hidden="true"></div>
-    <Hero />
-    <InfoSection />
-  </div>
-  <!-- Shared background: Countdown + Jury -->
-  <div class="relative bg-cover bg-center" style="background-image: url('/images/forest-night.jpg');">
-    <div class="absolute inset-0 bg-dark-brown/70 pointer-events-none" aria-hidden="true"></div>
-    <Countdown />
-    <Jury />
-  </div>
-  <Prizes />
-  <Sponsors />
-  <Footer />
+<Layout title={title}>
+  <main class="grid min-h-screen place-content-center gap-2 p-6 text-center">
+    <h1 class="text-4xl font-bold">{title}</h1>
+    <p>Em breve.</p>
+  </main>
 </Layout>
