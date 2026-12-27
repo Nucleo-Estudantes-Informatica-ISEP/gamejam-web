@@ -2,6 +2,7 @@ name: Security
 
 on:
   pull_request:
+    branches: [dev, main]
   workflow_dispatch:
     inputs:
       full_history:
@@ -15,6 +16,6 @@ jobs:
     name: Security
     permissions:
       contents: read
-    uses: Nucleo-Estudantes-Informatica-ISEP/.github/.github/workflows/security.yml@master
+    uses: Nucleo-Estudantes-Informatica-ISEP/.github/.github/workflows/security.yml@af3e2d1e0b5d563e26de1aef3abe6053bf9badef # master
     with:
       full_history: ${{ github.event_name == 'workflow_dispatch' && inputs.full_history || false }}
