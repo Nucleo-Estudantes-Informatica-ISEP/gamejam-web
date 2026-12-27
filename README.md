@@ -44,6 +44,7 @@ Open <http://localhost:4321/>.
 
 - [CONTRIBUTING](CONTRIBUTING.md): the `dev`/`main` workflow and how issues close.
 - [Edition setup](docs/edition-setup.md): which file to edit for each piece of content.
+- [Deployment](docs/deployment.md): how the site is built and deployed.
 - [Decision records](docs/architecture/decisions): why the site is built this way.
 - [AGENTS.md](AGENTS.md): rules for AI coding agents.
 
